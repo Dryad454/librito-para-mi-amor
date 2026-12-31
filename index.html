@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5efff">
+  <meta name="description" content="Un álbum de amor dinámico hecho con mucho cariño.">
+  <title>Un librito para ti 💜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#342a42;--muted:#7b708a;--paper:#fbf8ff;--lilac:#e7dafc;--lavender:#d4bff9;
+      --violet:#8c67c9;--plum:#6b4b9e;--line:#e3d7f5;--shadow:0 22px 70px #4b327022
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100svh;color:var(--ink);font-family:'DM Sans',sans-serif;
+      background:
+        radial-gradient(ellipse at 9% 10%,#ede3ff 0,transparent 34%),
+        radial-gradient(ellipse at 91% 80%,#e2d6ff 0,transparent 36%),
+        radial-gradient(circle at 50% 0%,#f5efff 0,transparent 42%),
+        #f6f1ff;
+      display:grid;place-items:center;padding:30px 18px 64px
+    }
+    body:before{content:'✦';position:fixed;top:9%;right:12%;font-size:28px;color:#9f7be0;opacity:.55;pointer-events:none}
+    body:after{content:'♡';position:fixed;bottom:9%;left:10%;font-size:48px;color:#b89ae8;opacity:.45;pointer-events:none}
+
+    .layout{width:min(100%,980px);display:grid;grid-template-columns:minmax(265px,.76fr) minmax(350px,1.24fr);gap:38px;align-items:center}
+    .intro{padding:18px 5px}
+    .eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.7rem;color:#7e5eb3;font-weight:700}
+    .intro h1{font:700 clamp(2.4rem,6vw,4.3rem)/1.06 'Playfair Display',serif;margin:15px 0 18px;letter-spacing:-.04em}
+    .intro h1 span{color:var(--violet)}
+    .intro p{color:#6a5f7a;line-height:1.75;max-width:34ch}
+
+    /* Emblema con imágenes de la carpeta Chimmy */
+    .doodle{
+      width:155px;height:155px;border-radius:44% 56% 49% 51%;
+      background:linear-gradient(145deg,#eadcff,#d7c3fa);
+      display:grid;place-items:center;margin:30px auto 0;transform:rotate(-5deg);
+      box-shadow:inset -12px -12px 0 #c4aaf366,0 14px 28px #5d3f8c1f;
+      position:relative;padding:12px
+    }
+    .doodle:before,.doodle:after{
+      content:'';position:absolute;top:7px;width:36px;height:77px;
+      background:#decaf9;border-radius:80% 25% 70% 30%;z-index:-1
+    }
+    .doodle:before{left:4px;transform:rotate(-25deg)}
+    .doodle:after{right:4px;transform:rotate(25deg) scaleX(-1)}
+    .doodle img{
+      width:100%;height:100%;object-fit:contain;border-radius:36%;
+      background:#fffdf9;padding:6px;box-shadow:0 6px 14px #452b6b1c;
+      transform:rotate(5deg);transition:transform .25s ease
+    }
+    .doodle:hover img{transform:rotate(0deg) scale(1.04)}
+    .doodle small{position:absolute;right:-3px;bottom:12px;font-size:29px;color:#8e5fd6}
+    .doodle-switch{
+      display:block;margin:10px auto 0;border:1px solid #d5c3f3;background:#fbf8ff;
+      color:#634596;border-radius:99px;padding:5px 12px;font:600 .74rem 'DM Sans',sans-serif;cursor:pointer
+    }
+
+    .book-wrap{min-width:0}
+    .album-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .album-modes{display:flex;flex-wrap:wrap;gap:6px}
+    .mode-btn{border:1px solid #d8c8f2;background:#fbf8ff;color:#584673;border-radius:99px;padding:7px 13px;font:600 .78rem 'DM Sans',sans-serif;cursor:pointer;transition:.2s}
+    .mode-btn[aria-pressed="true"]{background:var(--plum);color:#fff;border-color:var(--plum)}
+
+    .book{height:610px;position:relative;perspective:1800px;filter:drop-shadow(0 18px 34px #472c6b26)}
+    .page{
+      position:absolute;inset:0;
+      background:linear-gradient(180deg,#fdfaff 0%,#f5efff 100%);
+      border:1px solid #dfd2f5;border-radius:7px 19px 19px 7px;overflow:hidden;
+      transform-origin:left center;transition:transform .68s cubic-bezier(.2,.7,.2,1),box-shadow .5s;
+      box-shadow:inset 14px 0 22px #8a69b818;backface-visibility:hidden
+    }
+    .page:after{content:'';position:absolute;top:0;bottom:0;left:13px;width:1px;background:#e4d7f7}
+    .page.flipped{transform:rotateY(-180deg);box-shadow:inset -12px 0 20px #8a69b818}
+
+    .page-inner{
+      height:100%;padding:28px clamp(20px,4.5vw,42px) 34px 40px;
+      display:flex;flex-direction:column;justify-content:center;position:relative;
+      background-image:radial-gradient(#cbb7ec 0.75px,transparent 0.75px);
+      background-size:18px 18px;background-position:0 0
+    }
+    .page-inner::before{
+      content:'';position:absolute;inset:14px 14px 14px 22px;
+      border:1px dashed #d5c3f2;border-radius:14px;pointer-events:none;opacity:.85
+    }
+    .sticker{position:absolute;font-size:1.25rem;opacity:.85;pointer-events:none;user-select:none}
+    .sticker.tl{top:18px;right:24px;transform:rotate(12deg)}
+    .sticker.br{bottom:34px;right:24px;transform:rotate(-14deg)}
+
+    .polaroid{
+      position:relative;background:#fff;padding:10px 10px 26px;border-radius:10px;
+      margin:8px auto 10px;width:min(100%,475px);
+      box-shadow:0 12px 26px #4228661f,0 1px 0 #e6dbf8;
+      transform:rotate(var(--tilt,-1.4deg));transition:transform .25s ease
+    }
+    .polaroid:hover{transform:rotate(0deg) scale(1.01)}
+    .polaroid::before{
+      content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-3deg);
+      width:86px;height:22px;border-radius:3px;
+      background:var(--tape,#d6befaCC);box-shadow:0 2px 6px #00000012;z-index:2
+    }
+    .polaroid.tape-pink::before{background:#e7c4f7CC;transform:translateX(-50%) rotate(2.5deg)}
+    .polaroid.tape-mint::before{background:#c5d8fbCC;transform:translateX(-50%) rotate(-2deg)}
+    .polaroid.tape-lav::before{background:#b99ef0CC;transform:translateX(-50%) rotate(3deg)}
+
+    .photo{width:100%;height:335px;object-fit:cover;object-position:center 22%;border-radius:7px;display:block}
+    .photo.sketch{height:315px;object-fit:contain;background:#f5efff;padding:8px}
+    .polaroid-caption{
+      position:absolute;left:14px;right:14px;bottom:6px;
+      font:italic 600 .86rem/1.2 'Playfair Display',serif;color:#6c4c99;
+      text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+    }
+
+    .page-num{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:.74rem;color:#9d8cb8}
+    .chapter{color:#845fc2;text-transform:uppercase;letter-spacing:.16em;font-size:.68rem;font-weight:700;margin-bottom:6px;position:relative;z-index:1}
+    .page h2{font:700 clamp(1.4rem,3vw,2.05rem)/1.12 'Playfair Display',serif;margin:0 0 8px;letter-spacing:-.025em;position:relative;z-index:1}
+    .page p{font-size:.95rem;line-height:1.68;color:#5e5270;margin:0;position:relative;z-index:1}
+    .script{font:600 1.02rem/1.5 'Playfair Display',serif!important;color:#6b4b9e!important;margin-top:6px!important;text-align:center}
+    .little-note{font-size:.8rem!important;color:#8978a3!important;font-style:italic;text-align:center;margin-top:6px!important}
+
+    .cover{background:linear-gradient(145deg,#fcfaff 4%,#efe5ff 55%,#e0ceff 100%)}
+    .cover .page-inner{align-items:center;text-align:center;padding:42px;background-image:none}
+    .cover h2{font-size:clamp(2.1rem,4.8vw,3.15rem);margin:10px 0}
+    .cover .mini-img{width:76px;height:76px;object-fit:contain;border-radius:20px;background:#fff;padding:6px;margin-bottom:10px;box-shadow:0 8px 20px #5d3f8c1f}
+    .cover p{max-width:28ch}
+    .cover .stamp{margin-top:24px;border:1.5px dashed #a888db;border-radius:99px;padding:9px 18px;color:#6b4b9e;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;background:#fbf8ffcc}
+    .end{text-align:center}
+    .end .heart{font-size:49px;color:#986cd9;margin:4px 0 16px;animation:beat 1.5s ease-in-out infinite}
+    @keyframes beat{50%{transform:scale(1.12)}}
+
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 5px 0}
+    .controls button,.btn-soft,.btn-dark{border:1px solid #d7c7f0;background:#fbf8ff;color:#4a3866;border-radius:99px;padding:10px 16px;font:600 .84rem 'DM Sans',sans-serif;cursor:pointer;transition:.2s}
+    .controls button:hover:not(:disabled),.btn-soft:hover{transform:translateY(-2px);border-color:#a582df;background:#f3ecff}
+    .controls button:disabled{opacity:.43;cursor:not-allowed}
+    .btn-dark{background:var(--plum);color:#fff;border-color:var(--plum)}
+    .btn-dark:hover{background:#5a3d88}
+    .btn-danger{border-color:#e9bfd4;background:#fff5fa;color:#933560}
+    .btn-danger:hover:not(:disabled){background:#ffe6f2;border-color:#d895b6}
+    .progress{height:3px;background:#e3d7f5;border-radius:5px;flex:1;max-width:160px;overflow:hidden}
+    .progress span{display:block;height:100%;background:var(--violet);width:0;transition:width .35s}
+    .count{font-size:.75rem;color:#82729c;min-width:54px;text-align:center}
+    .hint{text-align:center;color:#9485ad;font-size:.72rem;margin-top:10px}
+
+    .book-editor{margin-top:14px;background:#fbf8ff;border:1px solid #e1d4f5;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px #4b32700e}
+    .book-editor-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+    .book-editor-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#7a58ad}
+    .book-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .book-editor-drawer{margin-top:14px;padding-top:14px;border-top:1px solid #ece2fb;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .book-editor-drawer.open{display:grid}
+    .field{display:flex;flex-direction:column;gap:5px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:.74rem;font-weight:600;color:#68597d}
+    .field input,.field select,.field textarea{border:1px solid #d7c7f0;border-radius:11px;padding:9px 12px;font:500 .84rem 'DM Sans',sans-serif;color:var(--ink);background:#fff;outline:none}
+    .field textarea{min-height:68px;resize:vertical}
+    .inline-check{display:flex;align-items:center;gap:8px;font-size:.82rem;color:#5c4d73}
+
+    .memories{width:min(100%,1000px);margin:86px auto 25px}
+    .memories-head{text-align:center;margin-bottom:28px}
+    .memories-head h2{font:700 clamp(2rem,5vw,3rem)/1.1 'Playfair Display',serif;margin:10px 0}
+    .memories-head p{color:var(--muted);line-height:1.65;margin:0 auto;max-width:52ch}
+    .gallery-tools{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin:24px 0 12px}
+    .month-bar{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+    .filter,.month-pill-btn{border:1px solid #d9c9f2;border-radius:99px;background:#fbf8ff;padding:9px 14px;font:600 .8rem 'DM Sans',sans-serif;color:#62527a;cursor:pointer;transition:.2s}
+    .month-pill-btn{padding:6px 12px;font-size:.75rem}
+    .filter[aria-pressed="true"],.filter:hover,.month-pill-btn[aria-pressed="true"],.month-pill-btn:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
+    .gallery-search{border:1px solid #d9c9f2;border-radius:99px;padding:10px 15px;background:#fbf8ff;font:500 .84rem 'DM Sans',sans-serif;min-width:190px;color:var(--ink);outline:none}
+    .gallery-count{font-size:.75rem;color:#84749e;text-align:center;margin:-4px 0 16px}
+    .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+    .memory-card{position:relative;border:0;padding:0;text-align:left;overflow:hidden;cursor:pointer;background:#fbf8ff;border-radius:15px;box-shadow:0 8px 23px #4b327014;transition:transform .25s,box-shadow .25s;aspect-ratio:1/1.04}
+    .memory-card:hover{transform:translateY(-5px) rotate(-.5deg);box-shadow:0 15px 30px #4b327024}
+    .memory-card img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .5s}
+    .memory-card.is-sketch img{object-fit:contain;background:#f5efff;padding:8px}
+    .memory-card:hover img{transform:scale(1.045)}
+    .memory-card .caption{position:absolute;inset:auto 0 0;padding:30px 12px 12px;background:linear-gradient(transparent,#211730c4);color:white;font-size:.75rem;font-weight:600}
+    .memory-card .month-badge{position:absolute;top:9px;right:9px;color:#fff;background:#593e82cc;padding:4px 8px;border-radius:99px;font-size:.64rem;font-weight:600}
+    .memory-card .play-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#ffffffc4;color:#4a336b;display:grid;place-items:center;font-size:19px;backdrop-filter:blur(5px)}
+    .memory-card .video-badge{position:absolute;top:9px;left:9px;color:#fff;background:#3a2856cc;padding:5px 8px;border-radius:99px;font-size:.65rem;letter-spacing:.04em}
+    .empty{grid-column:1/-1;text-align:center;padding:34px;color:var(--muted)}
+    .reveal{opacity:0;transform:translateY(15px);transition:opacity .4s ease,transform .4s ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    dialog.modal-form{border:0;border-radius:20px;padding:0;width:min(94vw,520px);background:#fbf8ff;color:var(--ink);box-shadow:0 24px 70px #27173d40}
+    dialog.modal-form::backdrop{background:#1c122999;backdrop-filter:blur(4px)}
+    .modal-body{padding:24px}
+    .modal-body h3{font:700 1.55rem 'Playfair Display',serif;margin:0 0 6px}
+    .modal-body p{margin:0 0 16px;font-size:.88rem;color:var(--muted)}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+    dialog.viewer{border:0;border-radius:18px;padding:0;width:min(92vw,900px);max-width:none;max-height:90svh;background:#16111e;color:#fff;box-shadow:0 25px 90px #190e2999;overflow:hidden}
+    dialog.viewer::backdrop{background:#1b1129c9;backdrop-filter:blur(5px)}
+    .viewer-stage{height:min(74svh,740px);display:grid;place-items:center;position:relative}
+    .viewer-stage img,.viewer-stage video{display:block;max-width:100%;max-height:74svh;object-fit:contain}
+    .viewer-close,.viewer-prev,.viewer-next{position:absolute;border:0;border-radius:50%;width:42px;height:42px;background:#fff2;color:white;font-size:1.2rem;cursor:pointer;display:grid;place-items:center}
+    .viewer-close{right:12px;top:12px;background:#0008}
+    .viewer-prev{left:12px;top:50%;transform:translateY(-50%)}
+    .viewer-next{right:12px;top:50%;transform:translateY(-50%)}
+    .viewer-bar{padding:12px 18px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#16111e}
+    .viewer-label{color:#f2e8ff;font-size:.84rem}
+    .viewer-label small{display:block;color:#b8a7d1;margin-top:3px}
+    .viewer-actions button{border:1px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:99px;padding:7px 13px;font:600 .78rem 'DM Sans',sans-serif;cursor:pointer}
+    .viewer-actions .danger{border-color:#ff94c866;color:#ffc4e2}
+
+    .footer-note{text-align:center;margin:31px auto 0;color:#8e7da8;font-size:.75rem}
+    .footer-note span{color:var(--violet)}
+    .toast{position:fixed;bottom:20px;right:20px;background:#342a42;color:#fbf8ff;padding:10px 16px;border-radius:99px;font-size:.82rem;box-shadow:0 12px 30px #0003;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:999}
+    .toast.show{opacity:1;transform:none}
+
+    @media(max-width:720px){
+      body{padding:30px 15px 40px}
+      .layout{grid-template-columns:1fr;gap:18px;max-width:500px}
+      .intro{text-align:center;padding:4px 10px}
+      .intro h1{font-size:2.55rem;margin:9px 0}
+      .intro p{margin:0 auto;font-size:.9rem}
+      .doodle{width:92px;height:92px;margin:16px auto 3px;padding:8px}
+      .doodle:before,.doodle:after{height:43px;width:21px}
+      .doodle small{font-size:18px}
+      .book{height:min(575px,76svh);min-height:465px}
+      .page-inner{padding:26px 18px 32px 30px}
+      .photo{height:245px}.photo.sketch{height:225px}
+      .book-editor-drawer.open{grid-template-columns:1fr}
+      .memories{margin-top:60px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+      .modal-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <header class="intro">
+      <div class="eyebrow">para mi persona favorita</div>
+      <h1>Un librito<br><span>para ti</span></h1>
+      <p>Un álbum dinámico con nuestras fotos, cintitas moradas y los Chimmy de tu carpeta.</p>
+      <div class="doodle" aria-hidden="true">
+        <img id="chimmy-hero" src="assets/Chimmy/Chimmy2%20(2).png" alt="Chimmy">
+        <small>♥</small>
+      </div>
+      <button type="button" class="doodle-switch" id="chimmy-switch">Cambiar Chimmy ⇄</button>
+    </header>
+
+    <section class="book-wrap" aria-label="Álbum de amor interactivo">
+      <div class="album-toolbar">
+        <div class="album-modes" role="group" aria-label="Modo del álbum">
+          <button type="button" class="mode-btn" id="mode-all" aria-pressed="true">Álbum completo</button>
+          <button type="button" class="mode-btn" id="mode-month" aria-pressed="false">Solo mes filtrado</button>
+        </div>
+        <button type="button" class="btn-soft" id="shuffle-album" style="padding:7px 12px;font-size:.76rem">Mezclar fotos ✨</button>
+      </div>
+
+      <div class="book" id="book" aria-live="polite"></div>
+
+      <nav class="controls" aria-label="Controles del álbum">
+        <button id="prev" type="button" aria-label="Página anterior">← Anterior</button>
+        <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+        <span class="count" id="count">1 / 1</span>
+        <button id="next" type="button" aria-label="Página siguiente">Siguiente →</button>
+      </nav>
+      <div class="hint">Usa los botones o las flechas del teclado</div>
+
+      <div class="book-editor" aria-label="Editar páginas extra del álbum">
+        <div class="book-editor-top">
+          <span class="book-editor-title">Páginas extra del álbum</span>
+          <div class="book-editor-actions">
+            <button type="button" class="btn-soft" id="toggle-add-page">+ Insertar página</button>
+            <button type="button" class="btn-soft btn-danger" id="remove-current-page">Quitar esta página</button>
+          </div>
+        </div>
+
+        <form class="book-editor-drawer" id="add-page-form">
+          <div class="field">
+            <label for="page-month">Mes del recuerdo</label>
+            <select id="page-month"></select>
+          </div>
+          <div class="field">
+            <label for="page-chapter">Capítulo / etiqueta</label>
+            <input id="page-chapter" type="text" placeholder="Ej. un momento inolvidable">
+          </div>
+          <div class="field full">
+            <label for="page-title">Título</label>
+            <input id="page-title" type="text" placeholder="Ej. Nuestra tarde favorita" required>
+          </div>
+          <div class="field full">
+            <label for="page-file">Foto desde tu dispositivo</label>
+            <input id="page-file" type="file" accept="image/*">
+          </div>
+          <div class="field full">
+            <label for="page-url">Ruta o URL de la foto (opcional)</label>
+            <input id="page-url" type="text" placeholder="assets/recuerdos/tu-foto.jpg">
+          </div>
+          <div class="field full">
+            <label for="page-text">Dedicatoria o nota</label>
+            <textarea id="page-text" placeholder="Escribe algo bonito para esta página..."></textarea>
+          </div>
+          <div class="field">
+            <label class="inline-check"><input id="page-sketch" type="checkbox"> Estilo dibujo (sin recorte)</label>
+          </div>
+          <div class="field">
+            <label class="inline-check"><input id="page-also-gallery" type="checkbox" checked> Añadir también a la cajita</label>
+          </div>
+          <div class="field full" style="flex-direction:row;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn-soft" id="cancel-add-page">Cancelar</button>
+            <button type="submit" class="btn-dark">Guardar página</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <section class="memories" id="recuerdos" aria-labelledby="memories-title">
+    <div class="memories-head reveal">
+      <div class="eyebrow">pequeños pedacitos de nuestra historia</div>
+      <h2 id="memories-title">Nuestra cajita de recuerdos</h2>
+      <p>Filtra por mes para ver el álbum de ese mes en particular, o agrega nuevos recuerdos.</p>
+    </div>
+
+    <div class="gallery-tools" aria-label="Filtrar y gestionar recuerdos">
+      <button class="filter" data-filter="all" aria-pressed="true">Todo 💜</button>
+      <button class="filter" data-filter="photo" aria-pressed="false">Fotos</button>
+      <button class="filter" data-filter="video" aria-pressed="false">Videos 🎬</button>
+      <input id="search" class="gallery-search" type="search" placeholder="Buscar un recuerdo…" aria-label="Buscar un recuerdo">
+      <button class="btn-dark" type="button" id="open-add-memory">+ Agregar por mes</button>
+      <button class="filter" type="button" id="surprise">Sorpréndeme ✨</button>
+    </div>
+
+    <div class="month-bar" id="month-bar" aria-label="Filtrar por mes"></div>
+    <div class="gallery-count" id="gallery-count" aria-live="polite"></div>
+    <div class="gallery" id="gallery"></div>
+
+    <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:24px">
+      <button type="button" class="btn-soft" id="export-data">Exportar respaldo (.json)</button>
+      <label class="btn-soft" style="margin:0">Importar respaldo <input type="file" id="import-data" accept="application/json" hidden></label>
+      <button type="button" class="btn-soft btn-danger" id="reset-default">Restaurar originales</button>
+    </div>
+
+    <p class="footer-note">hecho con <span>♥</span>, muchos recuerdos y todo mi amor</p>
+  </section>
+
+  <dialog class="modal-form" id="add-memory-modal" aria-label="Agregar recuerdo por mes">
+    <form class="modal-body" id="add-memory-form">
+      <h3>Agregar recuerdo</h3>
+      <p>Escoge el mes al que pertenece y súbelo desde tu dispositivo o con una ruta.</p>
+      <div class="modal-grid">
+        <div class="field"><label for="mem-month">Mes</label><select id="mem-month" required></select></div>
+        <div class="field"><label for="mem-type">Tipo</label><select id="mem-type"><option value="photo">Foto</option><option value="video">Video</option></select></div>
+        <div class="field full"><label for="mem-title">Título / descripción</label><input id="mem-title" type="text" required></div>
+        <div class="field full"><label for="mem-file">Archivo (foto o video)</label><input id="mem-file" type="file" accept="image/*,video/*"></div>
+        <div class="field full"><label for="mem-url">Ruta o URL (opcional)</label><input id="mem-url" type="text"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-soft" id="close-add-memory">Cancelar</button>
+        <button type="submit" class="btn-dark">Guardar recuerdo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="viewer" id="viewer" aria-label="Recuerdo ampliado">
+    <div class="viewer-stage" id="viewer-stage">
+      <button class="viewer-close" id="viewer-close" aria-label="Cerrar">×</button>
+      <button class="viewer-prev" id="viewer-prev" aria-label="Recuerdo anterior">‹</button>
+      <button class="viewer-next" id="viewer-next" aria-label="Recuerdo siguiente">›</button>
+    </div>
+    <div class="viewer-bar">
+      <div class="viewer-label" id="viewer-label"></div>
+      <div class="viewer-actions"><button type="button" class="danger" id="viewer-delete">Eliminar</button></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (()=>{
+      const STORAGE_KEY='librito_album_morado_v3';
+      const CHIMMY_IMAGES=[
+        'assets/Chimmy/Chimmy2%20(2).png',
+        'assets/Chimmy/Chimmy2%20(1).png'
+      ];
+      let chimmyIdx=0;
+      const chimmyHero=document.querySelector('#chimmy-hero');
+      document.querySelector('#chimmy-switch').addEventListener('click',()=>{
+        chimmyIdx=(chimmyIdx+1)%CHIMMY_IMAGES.length;
+        chimmyHero.src=CHIMMY_IMAGES[chimmyIdx];
+        renderBook();
+      });
+
+      const MONTHS=[
+        ['01','Enero'],['02','Febrero'],['03','Marzo'],['04','Abril'],
+        ['05','Mayo'],['06','Junio'],['07','Julio'],['08','Agosto'],
+        ['09','Septiembre'],['10','Octubre'],['11','Noviembre'],['12','Diciembre']
+      ];
+      const TAPES=['','tape-pink','tape-mint','tape-lav'];
+      const STICKERS=['✿','♡','✦','❀','⋆','♥'];
+      const monthName=m=>MONTHS.find(([k])=>k===m)?.[1]||'Sin mes';
+      const cleanTitle=t=>!t||/^(Recuerdo\s*·|IMG[-_]|2026\d{4}_)/i.test(String(t).trim())?'Recuerdos de mi amor':String(t).trim();
+
+      const RAW_FILES=[
+        ['IMG-20261223-WA0114.jpg','photo','12'],
+        ['IMG-20261223-WA0115.jpg','photo','12'],
+        ['IMG-20261223-WA0116.jpg','photo','12'],
+        ['IMG-20261223-WA0117.jpg','photo','12'],
+        ['IMG-20261223-WA0118.jpg','photo','12'],
+        ['IMG-20261223-WA0119.jpg','photo','12'],
+        ['IMG-20261223-WA0120.jpg','photo','12'],
+        ['IMG-20261223-WA0121.jpg','photo','12'],
+        ['IMG-20261223-WA0123.jpg','photo','12'],
+        ['IMG-20261223-WA0127.jpg','photo','12'],
+        ['IMG-20261223-WA0128.jpg','photo','12'],
+        ['IMG-20261223-WA0129.jpg','photo','12'],
+        ['IMG-20261223-WA0130.jpg','photo','12'],
+        ['IMG-20261223-WA0131.jpg','photo','12'],
+        ['IMG-20261223-WA0133.jpg','photo','12'],
+        ['IMG-20261223-WA0136.jpg','photo','12'],
+        ['IMG-20261223-WA0137.jpg','photo','12'],
+        ['IMG-20261223-WA0140.jpg','photo','12'],
+        ['IMG-20261223-WA0141.jpg','photo','12'],
+        ['IMG-20261223-WA0142.jpg','photo','12'],
+        ['IMG-20261223-WA0149.jpg','photo','12'],
+        ['IMG-20261223-WA0150.jpg','photo','12'],
+        ['IMG-20261223-WA0154.jpg','photo','12'],
+        ['IMG-20261223-WA0155.jpg','photo','12'],
+        ['IMG-20261223-WA0156.jpg','photo','12'],
+        ['IMG-20261223-WA0157.jpg','photo','12'],
+        ['IMG-20261223-WA0158.jpg','photo','12'],
+        ['IMG-20261223-WA0161.jpg','photo','12'],
+        ['chimmy-dibujo.jpg','photo','12'],
+        ['chimmy-regalito.jpg','photo','12'],
+        ['IMG-20260802-WA0189.jpg','photo','08'],
+        ['20261227_192259.jpg','photo','12'],['20261227_192302(0).jpg','photo','12'],['20261227_192302.jpg','photo','12'],
+        ['20261227_192303(0).jpg','photo','12'],['20261227_192303(1).jpg','photo','12'],['20261227_192303(2).jpg','photo','12'],
+        ['20261227_192303.jpg','photo','12'],['20261227_192304(0).jpg','photo','12'],['20261227_192304(1).jpg','photo','12'],
+        ['20261227_192304.jpg','photo','12'],['20261227_192305.jpg','photo','12'],['20261227_192624.jpg','photo','12'],
+        ['20261227_192628.jpg','photo','12'],['20261227_192631.jpg','photo','12'],['20261227_192632.jpg','photo','12'],
+        ['20261227_192633.jpg','photo','12'],['20261227_192714.jpg','photo','12'],['20261227_192752.jpg','photo','12'],
+        ['20261227_192753.jpg','photo','12'],['20261227_192758.jpg','photo','12'],
+        ['IMG_20261231_134944_173.jpg','photo','12'],['IMG_20261231_135436_311.jpg','photo','12'],
+        ['WhatsApp Video 2026-12-31 at 1.57.09 PM.mp4','video','12'],
+        ['WhatsApp Video 2026-12-31 at 1.57.09 PM2.mp4','video','12'],
+        ['WhatsApp Video 2026-12-31 at 1.57.10 PM.mp4','video','12']
+      ];
+
+      const ROMANTIC_QUOTES={
+        'IMG-20261223-WA0154.jpg':'Es que cada vez que te veo, pienso en ti y te amo un poquito más.',
+        'IMG-20261223-WA0133.jpg':'No importa qué hora sea: mirarte me calma y quererte me hace feliz.',
+        'IMG-20261223-WA0141.jpg':'Si pudiera guardar un latido tuyo en este álbum, sería este.',
+        'IMG-20261223-WA0115.jpg':'Tu sonrisa tiene la costumbre de arreglarme hasta los días más pesados.',
+        'IMG-20261223-WA0136.jpg':'Qué suerte tan bonita coincidir contigo y elegirte todos los días.',
+        'chimmy-regalito.jpg':'Hasta los detalles chiquitos saben cuánto me gustas y cuánto te amo.',
+        'chimmy-dibujo.jpg':'Un dibujito más para recordarte que siempre estás en mi cabeza.'
+      };
+
+      const defaultTitleOf=(name,type)=>{
+        if(type==='video')return'Un video para volver a ese momento';
+        if(name==='chimmy-dibujo.jpg')return'Dibujo de Chimmy';
+        if(name==='chimmy-regalito.jpg')return'Un regalito especial';
+        if(name.startsWith('IMG-20260802'))return'Un paseo para recordar';
+        if(name.startsWith('IMG_20261231_134944'))return'Un detallito especial';
+        if(name.startsWith('IMG_20261231_135436'))return'Chimmy con mucho cariño';
+        return'Recuerdos de mi amor';
+      };
+
+      const DEFAULT_MEMORIES=RAW_FILES.map(([name,type,month],i)=>({
+        id:'m-'+i+'-'+name,
+        name,
+        type,
+        month,
+        title:defaultTitleOf(name,type),
+        quote:ROMANTIC_QUOTES[name]||'',
+        featuredInBook:Boolean(ROMANTIC_QUOTES[name]),
+        sketch:name.includes('dibujo')||name.includes('135436_311'),
+        url:'assets/recuerdos/'+encodeURIComponent(name)
+      }));
+
+      function loadState(){
+        try{
+          const raw=localStorage.getItem(STORAGE_KEY);
+          if(!raw)return{memories:structuredClone(DEFAULT_MEMORIES),customPages:[]};
+          const parsed=JSON.parse(raw);
+          return{
+            memories:Array.isArray(parsed.memories)?parsed.memories:structuredClone(DEFAULT_MEMORIES),
+            customPages:Array.isArray(parsed.customPages)?parsed.customPages:[]
+          };
+        }catch{return{memories:structuredClone(DEFAULT_MEMORIES),customPages:[]}}
+      }
+
+      let state=loadState(),albumMode='all',currentPage=0,typeFilter='all',monthFilter='all',visibleMemories=[],selectedIndex=0;
+      const toastEl=document.querySelector('#toast');let toastTimer;
+      const toast=msg=>{toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400)};
+      const saveState=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch{toast('Espacio lleno en el navegador: exporta tu JSON.')}};
+      const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      function fileToCompressedDataUrl(file,maxSide=1280,quality=0.82){
+        return new Promise((resolve,reject)=>{
+          const reader=new FileReader();reader.onerror=reject;
+          reader.onload=()=>{
+            if(file.type.startsWith('video/')){resolve(reader.result);return}
+            const img=new Image();
+            img.onload=()=>{
+              const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+              const canvas=document.createElement('canvas');
+              canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+              canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+              resolve(canvas.toDataURL('image/jpeg',quality));
+            };
+            img.onerror=()=>resolve(reader.result);img.src=reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function fillMonthSelects(){
+        const opts=MONTHS.map(([val,label])=>`<option value="${val}">${label}</option>`).join('');
+        document.querySelector('#page-month').innerHTML=opts;document.querySelector('#mem-month').innerHTML=opts;
+        const nowM=String(new Date().getMonth()+1).padStart(2,'0');
+        document.querySelector('#page-month').value=nowM;document.querySelector('#mem-month').value=nowM;
+      }
+
+      function buildAlbumPages(){
+        const photos=state.memories
+          .filter(m=>m.type==='photo'&&(albumMode!=='month'||monthFilter==='all'||m.month===monthFilter))
+          .sort((a,b)=>Number(Boolean(b.featuredInBook))-Number(Boolean(a.featuredInBook)));
+
+        const pages=[{
+          id:'cover',kind:'cover',miniImg:CHIMMY_IMAGES[chimmyIdx],
+          chapter:albumMode==='month'&&monthFilter!=='all'?`álbum de ${monthName(monthFilter).toLowerCase()}`:'álbum de recuerdos',
+          title:'Para ti,\ncon todo mi amor',
+          text:`${photos.length} ${photos.length===1?'foto':'fotos'} · cada vez que te veo, pienso en ti y te amo.`,
+          stamp:'abre este álbum ♡'
+        }];
+
+        photos.forEach((p,idx)=>pages.push({
+          id:'photo-'+p.id,kind:'photo',sourceMemoryId:p.id,month:p.month,
+          chapter:p.featuredInBook?'favorita del librito':'pedacito de nuestra historia',
+          title:cleanTitle(p.title),photo:p.url,sketch:Boolean(p.sketch),
+          text:p.quote||'Porque te veo, siempre pienso en ti y te amo más.',
+          tilt:((idx%5)-2)*0.9,tape:TAPES[idx%TAPES.length],
+          stickerTL:STICKERS[idx%STICKERS.length],stickerBR:STICKERS[(idx+2)%STICKERS.length]
+        }));
+
+        const extras=state.customPages.filter(cp=>albumMode!=='month'||monthFilter==='all'||cp.month===monthFilter);
+        extras.forEach((cp,idx)=>pages.push({...cp,title:cleanTitle(cp.title),tilt:((idx%3)-1)*1.2,tape:TAPES[(idx+1)%TAPES.length]}));
+        pages.push({id:'end',kind:'end',chapter:'fin de esta vuelta',title:'Te amo muchísimo',text:'Siempre que te veo, pienso en ti y te amo.',script:'Siempre tuyo, con todo mi corazón.'});
+        return pages;
+      }
+
+      const bookEl=document.querySelector('#book'),prevBtn=document.querySelector('#prev'),nextBtn=document.querySelector('#next'),countEl=document.querySelector('#count'),barEl=document.querySelector('#bar'),removePageBtn=document.querySelector('#remove-current-page');
+      let albumPages=[];
+
+      function renderBook(){
+        albumPages=buildAlbumPages();
+        if(currentPage>=albumPages.length)currentPage=Math.max(0,albumPages.length-1);
+        bookEl.replaceChildren();
+        albumPages.forEach((p,i)=>{
+          const art=document.createElement('article');art.className='page'+(p.kind==='cover'?' cover':'');
+          const inner=document.createElement('div');inner.className='page-inner'+(p.kind==='end'?' end':'');
+          if(p.kind==='cover'){
+            inner.innerHTML=`<img class="mini-img" src="${p.miniImg}" alt="Chimmy"><div class="chapter">${escapeHtml(p.chapter||'')}</div><h2>${escapeHtml(p.title||'').replace(/\n/g,'<br>')}</h2><p>${escapeHtml(p.text||'')}</p><div class="stamp">${escapeHtml(p.stamp||'abre este álbum ♡')}</div>`;
+          }else if(p.kind==='end'){
+            inner.innerHTML=`<div class="chapter">${escapeHtml(p.chapter||'')}</div><div class="heart" aria-hidden="true">♥</div><h2>${escapeHtml(p.title||'')}</h2><p>${escapeHtml(p.text||'')}</p><p class="script">${escapeHtml(p.script||'')}</p>`;
+          }else{
+            const displayTitle=cleanTitle(p.title);
+            if(p.stickerTL){const s=document.createElement('span');s.className='sticker tl';s.textContent=p.stickerTL;inner.append(s)}
+            if(p.stickerBR){const s=document.createElement('span');s.className='sticker br';s.textContent=p.stickerBR;inner.append(s)}
+            if(p.chapter){const ch=document.createElement('div');ch.className='chapter';ch.textContent=p.chapter;inner.append(ch)}
+            const h2=document.createElement('h2');h2.textContent=displayTitle;inner.append(h2);
+            if(p.photo){
+              const frame=document.createElement('div');frame.className='polaroid'+(p.tape?' '+p.tape:'');frame.style.setProperty('--tilt',(p.tilt||0)+'deg');
+              const img=document.createElement('img');img.className='photo'+(p.sketch?' sketch':'');img.src=p.photo;img.alt=displayTitle;img.loading='lazy';
+              const cap=document.createElement('div');cap.className='polaroid-caption';cap.textContent=displayTitle;
+              frame.append(img,cap);inner.append(frame);
+            }
+            if(p.text){const desc=document.createElement('p');desc.className='script';desc.textContent=p.text;inner.append(desc)}
+            if(p.note){const note=document.createElement('p');note.className='little-note';note.textContent=p.note;inner.append(note)}
+          }
+          const num=document.createElement('div');num.className='page-num';num.textContent=String(i+1);inner.append(num);
+          art.append(inner);art.classList.toggle('flipped',i<currentPage);art.style.zIndex=i<currentPage?i+1:albumPages.length-i;art.setAttribute('aria-hidden',String(i!==currentPage));
+          bookEl.append(art);
+        });
+        const total=albumPages.length;
+        prevBtn.disabled=currentPage===0;nextBtn.disabled=currentPage>=total-1;
+        countEl.textContent=`${currentPage+1} / ${total}`;barEl.style.width=total>1?`${currentPage/(total-1)*100}%`:'100%';
+        const pageObj=albumPages[currentPage];
+        removePageBtn.disabled=!Boolean(pageObj&&(pageObj.customId||pageObj.sourceMemoryId));
+      }
+
+      prevBtn.addEventListener('click',()=>{if(currentPage>0){currentPage--;renderBook()}});
+      nextBtn.addEventListener('click',()=>{if(currentPage<albumPages.length-1){currentPage++;renderBook()}});
+      removePageBtn.addEventListener('click',()=>{
+        const pageObj=albumPages[currentPage];if(!pageObj)return;
+        if(pageObj.customId){state.customPages=state.customPages.filter(c=>c.customId!==pageObj.customId);toast('Página extra quitada')}
+        else if(pageObj.sourceMemoryId){state.memories=state.memories.filter(m=>m.id!==pageObj.sourceMemoryId);toast('Foto quitada del álbum y la cajita')}
+        saveState();renderBook();renderMonthBar();showGallery();
+      });
+
+      document.querySelector('#mode-all').addEventListener('click',e=>{albumMode='all';currentPage=0;e.target.setAttribute('aria-pressed','true');document.querySelector('#mode-month').setAttribute('aria-pressed','false');renderBook()});
+      document.querySelector('#mode-month').addEventListener('click',e=>{albumMode='month';currentPage=0;e.target.setAttribute('aria-pressed','true');document.querySelector('#mode-all').setAttribute('aria-pressed','false');renderBook()});
+      document.querySelector('#shuffle-album').addEventListener('click',()=>{
+        const photos=state.memories.filter(m=>m.type==='photo'),others=state.memories.filter(m=>m.type!=='photo');
+        for(let i=photos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[photos[i],photos[j]]=[photos[j],photos[i]]}
+        state.memories=[...photos,...others];currentPage=0;saveState();renderBook();showGallery();toast('Álbum mezclado ✨');
+      });
+
+      const addPageForm=document.querySelector('#add-page-form');
+      document.querySelector('#toggle-add-page').addEventListener('click',()=>addPageForm.classList.toggle('open'));
+      document.querySelector('#cancel-add-page').addEventListener('click',()=>addPageForm.classList.remove('open'));
+      addPageForm.addEventListener('submit',async e=>{
+        e.preventDefault();
+        const fileInput=document.querySelector('#page-file'),urlInput=document.querySelector('#page-url').value.trim();
+        let photoSrc=urlInput;if(fileInput.files?.[0])photoSrc=await fileToCompressedDataUrl(fileInput.files[0]);
+        const month=document.querySelector('#page-month').value,chapter=document.querySelector('#page-chapter').value.trim()||'página especial';
+        const title=cleanTitle(document.querySelector('#page-title').value.trim()),text=document.querySelector('#page-text').value.trim();
+        const sketch=document.querySelector('#page-sketch').checked,alsoGallery=document.querySelector('#page-also-gallery').checked;
+        if(alsoGallery&&photoSrc)state.memories.unshift({id:'m-'+Date.now(),name:fileInput.files?.[0]?.name||title,type:'photo',month,title,quote:text,featuredInBook:true,sketch,url:photoSrc});
+        else state.customPages.push({customId:'cp-'+Date.now(),kind:photoSrc?'photo':'text',month,chapter,title,photo:photoSrc||undefined,text,sketch});
+        saveState();renderBook();renderMonthBar();showGallery();addPageForm.reset();fillMonthSelects();addPageForm.classList.remove('open');toast('Página agregada 💜');
+      });
+
+      const gallery=document.querySelector('#gallery'),search=document.querySelector('#search'),totalEl=document.querySelector('#gallery-count'),monthBar=document.querySelector('#month-bar');
+      const filters=[...document.querySelectorAll('.filter[data-filter]')],dialog=document.querySelector('#viewer'),stage=document.querySelector('#viewer-stage'),label=document.querySelector('#viewer-label');
+
+      function renderMonthBar(){
+        const counts=new Map();state.memories.forEach(m=>counts.set(m.month,(counts.get(m.month)||0)+1));
+        const activeMonths=MONTHS.filter(([k])=>counts.has(k));monthBar.replaceChildren();
+        const allBtn=document.createElement('button');allBtn.type='button';allBtn.className='month-pill-btn';allBtn.textContent=`Todos los meses (${state.memories.length})`;
+        allBtn.setAttribute('aria-pressed',String(monthFilter==='all'));
+        allBtn.addEventListener('click',()=>{monthFilter='all';renderMonthBar();showGallery();if(albumMode==='month')renderBook()});
+        monthBar.append(allBtn);
+        activeMonths.forEach(([k,name])=>{
+          const btn=document.createElement('button');btn.type='button';btn.className='month-pill-btn';btn.textContent=`${name} (${counts.get(k)})`;
+          btn.setAttribute('aria-pressed',String(monthFilter===k));
+          btn.addEventListener('click',()=>{monthFilter=k;renderMonthBar();showGallery();if(albumMode==='month'){currentPage=0;renderBook()}});
+          monthBar.append(btn);
+        });
+      }
+
+      function showGallery(){
+        const q=search.value.trim().toLocaleLowerCase('es');
+        visibleMemories=state.memories.filter(x=>{
+          const displayTitle=cleanTitle(x.title);
+          return(typeFilter==='all'||x.type===typeFilter)&&(monthFilter==='all'||x.month===monthFilter)&&(!q||displayTitle.toLocaleLowerCase('es').includes(q)||monthName(x.month).toLocaleLowerCase('es').includes(q));
+        });
+        gallery.replaceChildren();
+        const photosCount=state.memories.filter(x=>x.type==='photo').length,videosCount=state.memories.filter(x=>x.type==='video').length;
+        totalEl.textContent=`${visibleMemories.length} ${visibleMemories.length===1?'recuerdo':'recuerdos'} · ${photosCount} fotos y ${videosCount} videos`;
+        if(!visibleMemories.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No encontré recuerdos con ese filtro 💜';gallery.append(empty);return}
+        visibleMemories.forEach((item,i)=>{
+          const displayTitle=cleanTitle(item.title);
+          const card=document.createElement('button');card.className='memory-card reveal'+(item.sketch?' is-sketch':'');card.type='button';
+          const img=document.createElement('img');img.src=item.type==='photo'?item.url:'assets/recuerdos/20261227_192752.jpg';img.alt=item.type==='photo'?displayTitle:'';img.loading='lazy';img.decoding='async';
+          card.append(img);
+          const mBadge=document.createElement('span');mBadge.className='month-badge';mBadge.textContent=monthName(item.month);card.append(mBadge);
+          if(item.type==='video'){
+            const badge=document.createElement('span');badge.className='video-badge';badge.textContent='VIDEO';
+            const play=document.createElement('span');play.className='play-mark';play.textContent='▶';
+            card.append(badge,play);
+          }
+          const cap=document.createElement('span');cap.className='caption';cap.textContent=displayTitle;card.append(cap);
+          card.addEventListener('click',()=>openAt(i));gallery.append(card);
+        });
+      }
+
+      function openAt(i){
+        if(!visibleMemories.length)return;
+        selectedIndex=(i+visibleMemories.length)%visibleMemories.length;const item=visibleMemories[selectedIndex];
+        const displayTitle=cleanTitle(item.title);
+        stage.querySelectorAll('img,video').forEach(el=>el.remove());
+        const media=document.createElement(item.type==='video'?'video':'img');media.src=item.url;
+        if(item.type==='video'){media.controls=true;media.playsInline=true;media.preload='metadata'}else media.alt=displayTitle;
+        stage.append(media);label.replaceChildren();label.append(document.createTextNode(`${displayTitle} · ${monthName(item.month)}`));
+        const sub=document.createElement('small');sub.textContent=`${selectedIndex+1} de ${visibleMemories.length} · ← →`;label.append(sub);
+        if(!dialog.open)dialog.showModal();
+      }
+
+      document.querySelector('#viewer-delete').addEventListener('click',()=>{
+        const item=visibleMemories[selectedIndex];if(!item)return;
+        state.memories=state.memories.filter(m=>m.id!==item.id);
+        saveState();renderBook();renderMonthBar();showGallery();
+        if(visibleMemories.length)openAt(selectedIndex);else dialog.close();toast('Recuerdo eliminado');
+      });
+
+      const addMemModal=document.querySelector('#add-memory-modal'),addMemForm=document.querySelector('#add-memory-form');
+      document.querySelector('#open-add-memory').addEventListener('click',()=>addMemModal.showModal());
+      document.querySelector('#close-add-memory').addEventListener('click',()=>addMemModal.close());
+      addMemForm.addEventListener('submit',async e=>{
+        e.preventDefault();
+        const fileInput=document.querySelector('#mem-file'),urlInput=document.querySelector('#mem-url').value.trim();
+        let url=urlInput;if(fileInput.files?.[0])url=await fileToCompressedDataUrl(fileInput.files[0]);
+        if(!url){toast('Selecciona un archivo o escribe una ruta.');return}
+        const month=document.querySelector('#mem-month').value,type=document.querySelector('#mem-type').value,title=cleanTitle(document.querySelector('#mem-title').value.trim());
+        state.memories.unshift({id:'m-'+Date.now(),name:fileInput.files?.[0]?.name||title,type,month,title,url});
+        monthFilter=month;saveState();renderBook();renderMonthBar();showGallery();addMemForm.reset();fillMonthSelects();addMemModal.close();toast(`Agregado a ${monthName(month)} 💜`);
+      });
+
+      document.querySelector('#export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='album-recuerdos.json';a.click();URL.revokeObjectURL(a.href)});
+      document.querySelector('#import-data').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text());if(Array.isArray(parsed.memories)){state={memories:parsed.memories,customPages:Array.isArray(parsed.customPages)?parsed.customPages:[]};currentPage=0;saveState();renderBook();renderMonthBar();showGallery();toast('Respaldo importado')}}catch{toast('JSON no válido')}e.target.value=''});
+      document.querySelector('#reset-default').addEventListener('click',()=>{if(!confirm('¿Restaurar originales?'))return;localStorage.removeItem(STORAGE_KEY);state={memories:structuredClone(DEFAULT_MEMORIES),customPages:[]};currentPage=0;monthFilter='all';albumMode='all';renderBook();renderMonthBar();showGallery();toast('Restaurado')});
+
+      document.querySelector('#viewer-close').addEventListener('click',()=>dialog.close());
+      document.querySelector('#viewer-prev').addEventListener('click',()=>openAt(selectedIndex-1));
+      document.querySelector('#viewer-next').addEventListener('click',()=>openAt(selectedIndex+1));
+      dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+      dialog.addEventListener('close',()=>{const v=stage.querySelector('video');if(v)v.pause()});
+      document.addEventListener('keydown',e=>{if(dialog.open){if(e.key==='ArrowRight')openAt(selectedIndex+1);if(e.key==='ArrowLeft')openAt(selectedIndex-1);return}if(addMemModal.open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(e.key==='ArrowRight')nextBtn.click();if(e.key==='ArrowLeft')prevBtn.click()});
+      filters.forEach(b=>b.addEventListener('click',()=>{typeFilter=b.dataset.filter;filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showGallery()}));
+      search.addEventListener('input',showGallery);
+      document.querySelector('#surprise').addEventListener('click',()=>{typeFilter='all';monthFilter='all';search.value='';filters.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter==='all')));renderMonthBar();showGallery();if(visibleMemories.length)openAt(Math.floor(Math.random()*visibleMemories.length))});
+
+      if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});const watch=new MutationObserver(()=>gallery.querySelectorAll('.reveal').forEach(el=>observer.observe(el)));watch.observe(gallery,{childList:true});document.querySelectorAll('.memories-head.reveal').forEach(el=>observer.observe(el))}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
+      fillMonthSelects();renderBook();renderMonthBar();showGallery();
+    })();
+  </script>
+</body>
+</html>
